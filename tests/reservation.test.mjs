@@ -44,3 +44,18 @@ test("CSVは引用符・改行を保持し数式実行を防ぐ", () => {
   for (const value of ["=1+1", " +SUM(A1)", "-1+2", "@SUM(A1)", "\tcalc", "\ncalc"]) assert.ok(csvCell(value).startsWith('"\''));
   assert.equal(csv([["資源", "利用者"], ["会議室", "山田"]]), '\uFEFF"資源","利用者"\r\n"会議室","山田"\r\n');
 });
+
+test("health probe returns 200 ok without a database or credentials", async () => {
+  const databaseUrl = process.env.DATABASE_URL;
+  delete process.env.DATABASE_URL;
+  try {
+    const { GET } = await import("../app/healthz/route.ts");
+    const response = GET();
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("content-type"), "text/plain; charset=utf-8");
+    assert.equal(await response.text(), "ok");
+  } finally {
+    if (databaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = databaseUrl;
+  }
+});

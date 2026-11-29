@@ -79,3 +79,8 @@ node --test tests/reservation.test.mjs
 ```
 
 `Dockerfile` と `.github/workflows/deploy.yml` は `appthrust/template-nextjs` のものを変更していません。`main` に push すると Actions が `ghcr.io/appthrust/template-biz-reservation:edge-<日時>` を作成します。アプリの待受ポートは3000です。
+
+## ヘルスチェック
+
+`GET /healthz` は認証やデータベース接続なしで `200 ok`（`text/plain`）を返します。
+デプロイ前の起動確認に使うため、`DATABASE_URL` が未設定でも利用できます。
